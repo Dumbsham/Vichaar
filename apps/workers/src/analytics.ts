@@ -56,21 +56,23 @@ export function createAnalyticsPipeline(config: {
       const messages = await config.tracks.receive();
       if (messages.length === 0) return 0;
       const events = messages.flatMap((message) => message.body.events).slice(0, 1000);
-      const lines = events
-        .map((event) =>
-          JSON.stringify({
-            event_id: event.eventId,
-            publication_id: event.publicationId,
-            post_id: event.postId,
-            subscription_id: event.subscriptionId,
-            link_id: event.linkId,
-            event_type: event.eventType,
-            is_prefetch: event.isPrefetch ? 1 : 0,
-            occurred_at: event.occurredAt.replace('T', ' ').replace('Z', ''),
-          }),
-        )
-        .join('\n');
-      await query(`INSERT INTO ${config.database}.email_events FORMAT JSONEachRow`, lines);
+      if (events.length > 0) {
+        const lines = events
+          .map((event) =>
+            JSON.stringify({
+              event_id: event.eventId,
+              publication_id: event.publicationId,
+              post_id: event.postId,
+              subscription_id: event.subscriptionId,
+              link_id: event.linkId,
+              event_type: event.eventType,
+              is_prefetch: event.isPrefetch ? 1 : 0,
+              occurred_at: event.occurredAt.replace('T', ' ').replace('Z', ''),
+            }),
+          )
+          .join('\n');
+        await query(`INSERT INTO ${config.database}.email_events FORMAT JSONEachRow`, lines);
+      }
       for (const message of messages) await config.tracks.delete(message.receipt);
       return events.length;
     },

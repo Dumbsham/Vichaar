@@ -5,6 +5,8 @@ import { verifyPostDeliveriesPartitions } from '@vichaar/db';
 import { logger } from '@vichaar/api/logger';
 import { createWorkerContainer } from './container.js';
 
+const isProduction = process.env.NODE_ENV === 'production';
+
 const config = z
   .object({
     DATABASE_URL: z
@@ -29,8 +31,10 @@ const config = z
       .string()
       .regex(/^[a-zA-Z0-9_]+$/)
       .default('vichaar'),
-    CLICKHOUSE_USER: z.string().optional(),
-    CLICKHOUSE_PASSWORD: z.string().optional(),
+    CLICKHOUSE_USER: isProduction ? z.string().optional() : z.string().default('vichaar'),
+    CLICKHOUSE_PASSWORD: isProduction
+      ? z.string().optional()
+      : z.string().default('vichaar_local'),
     TRACKING_BASE_URL: z.string().url().default('http://localhost:4001'),
     TRACKING_HMAC_SECRET: z
       .string()

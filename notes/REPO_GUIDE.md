@@ -212,3 +212,244 @@ Question to answer while reading: what happens after an email provider timeout, 
 13. [`apps/web/src/app/p/[subdomain]/[slug]/page.tsx`](../apps/web/src/app/p/%5Bsubdomain%5D/%5Bslug%5D/page.tsx) — see the reader-facing free/paid/quote-card branches; ask: what can an anonymous reader actually receive?
 14. [`docs/flows.md`](../docs/flows.md) — compare the intended end-to-end flows with implementation; ask: where are failure and retry boundaries documented?
 15. [`docs/adr/009_Database-drivenSlotSchedulingAndAt-most-onceSsending.md`](../docs/adr/009_Database-drivenSlotSchedulingAndAt-most-onceSsending.md) and [`docs/adr/012_billingWebhookInbox.md`](../docs/adr/012_billingWebhookInbox.md) — understand the two highest-risk correctness decisions; ask: what happens when an external call has an unknown outcome or arrives out of order?
+
+
+Ran repository structure listing
+Analyzed README.md:L1-169
+Analyzed design.md:L1-618
+Analyzed flows.md:L1-225
+Analyzed threat-model.md:L1-59
+Analyzed failure-analysis.md:L1-74
+Ran list source, test, and doc files
+Analyzed package.json:L1-49
+Analyzed 007_cachingStrategy.md:L1-23
+Analyzed 008_entitlements.md:L1-22
+Analyzed 009_Database-drivenSlotSchedulingAndAt-most-onceSsending.md:L1-28
+Analyzed 010_StableDeliveryMonthAndFairScheduler.md:L1-30
+Analyzed 011_ConfirmationOutboxAndAtMostOnceDispatch.md:L1-29
+Analyzed 012_billingWebhookInbox.md:L1-30
+Analyzed 013_TrackingProcessAndClickHouseRollups.md:L1-27
+Analyzed 014_QuoteCardsAndMilestones.md:L1-33
+Analyzed 015_PublicHtmlArtifacts.md:L1-32
+Analyzed server.ts:L1-335
+Analyzed container.ts:L1-182
+Analyzed tracking-server.ts:L1-60
+Analyzed cache.ts:L1-98
+Analyzed rate-limiter.ts:L1-80
+Analyzed index.ts:L1-2
+Analyzed logger.ts:L1-43
+Analyzed request-metrics.ts:L1-32
+Analyzed tracing.ts:L1-30
+Analyzed client.ts:L1-50
+Analyzed baseline.ts:L1-11
+Analyzed domain.ts:L1-295
+Analyzed partition-manager.ts:L1-160
+Analyzed scheduling.ts:L1-30
+Analyzed subscription-tokens.ts:L1-18
+Analyzed tracking.ts:L1-42
+Analyzed tokens.ts:L1-81
+Analyzed auth.ts:L1-39
+Analyzed posts.ts:L1-72
+Analyzed publications.ts:L1-61
+Analyzed pagination.ts:L1-21
+Analyzed 0002_delivery.sql:L1-49
+Analyzed 0008_billing.sql:L1-39
+Analyzed 0010_phase6.sql:L1-17
+Analyzed 0000_baseline.sql:L1-11
+Analyzed 0001_domain_foundation.sql:L1-80
+Analyzed 0009_billing_renewals.sql:L1-6
+Ran list API module files
+Analyzed routes.ts:L1-35
+Analyzed service.ts:L1-77
+Analyzed repository.ts:L1-56
+Analyzed routes.ts:L1-47
+Analyzed service.ts:L1-96
+Analyzed repository.ts:L1-86
+Analyzed routes.ts:L1-126
+Analyzed service.ts:L1-321
+Analyzed repository.ts:L1-269
+Analyzed routes.ts:L1-66
+Analyzed service.ts:L1-191
+Analyzed repository.ts:L1-228
+Analyzed provider.ts:L1-90
+Analyzed schemas.ts:L1-27
+Analyzed routes.ts:L1-75
+Analyzed service.ts:L1-102
+Analyzed repository.ts:L1-279
+Analyzed schemas.ts:L1-26
+Analyzed routes.ts:L1-36
+Analyzed service.ts:L1-89
+Analyzed repository.ts:L1-60
+Analyzed render.ts:L1-138
+Analyzed storage.ts:L1-45
+Analyzed routes.ts:L1-17
+Analyzed service.ts:L1-14
+Analyzed repository.ts:L1-38
+Analyzed routes.ts:L1-19
+Analyzed service.ts:L1-14
+Analyzed repository.ts:L1-40
+Analyzed routes.ts:L1-35
+Analyzed service.ts:L1-77
+Analyzed repository.ts:L1-18
+Analyzed routes.ts:L1-23
+Analyzed service.ts:L1-32
+Analyzed repository.ts:L1-18
+Analyzed index.ts:L1-243
+Analyzed container.ts:L1-169
+Analyzed pipeline.ts:L1-310
+Analyzed delivery-repository.ts:L1-382
+Analyzed provider.ts:L1-110
+Analyzed billing.ts:L1-70
+Analyzed analytics.ts:L1-89
+Analyzed public-pages.ts:L1-192
+Analyzed index.ts:L1-192
+Analyzed dev.ts:L1-52
+Analyzed metrics.ts:L1-69
+Analyzed 0003_scheduler.sql:L1-8
+Analyzed 0004_delivery_preferences.sql:L1-3
+Analyzed 0007_unpublished_posts.sql:L1-2
+Ran search for SES webhooks and one-click unsubscribe
+Analyzed benchmarks.md:L1-39
+Analyzed docker-compose.yml:L1-125
+Analyzed elasticmq.conf:L1-98
+Analyzed alerts.yml:L1-43
+Analyzed next.config.ts:L1-19
+Killing task Search for SES webhooks and one-click unsubscribe
+Ran search src directories for SES and one-click unsubscribe
+Ran list Next.js web source files
+Analyzed page.tsx:L1-119
+Analyzed page.tsx:L1-70
+Analyzed public.ts:L1-50
+Analyzed private.ts:L1-33
+Analyzed browser.ts:L1-49
+Analyzed route.ts:L1-32
+Analyzed checkout-button.tsx:L1-99
+Analyzed studio-post-editor.tsx:L1-407
+Analyzed quote-card-control.tsx:L1-120
+Analyzed page.tsx:L1-10
+Ran search for CSP configuration
+Ran run ESLint and TypeScript typecheck · Exited with code 1
+Ran run ESLint across repository
+Analyzed boundary-rule.test.ts:L1-59
+Analyzed public-pages.test.ts:L1-93
+Analyzed scheduling.test.ts:L1-36
+Analyzed kill-sender.test.ts:L1-151
+Analyzed webhook-replay.test.ts:L1-348
+Analyzed critical-flow.e2e.ts:L1-165
+Ran run TypeScript typecheck across all packages
+Analyzed eslint.config.js:L1-92
+Analyzed phase6-live.test.ts:L1-160
+Analyzed public-reading-live.test.ts:L1-120
+
+## 1. Architecture aur Major Flows ka Map
+
+Vichaar ek TypeScript monorepo (`pnpm` + `turbo`) hai jisme **modular monolith API + standalone tracking listener + 9 worker roles + Next.js App Router frontend** hain:
+
+* **Data Stores ([docker-compose.yml](file:///Users/saksham/PROJECTS/Vichaar/infra/compose/docker-compose.yml)):**
+  * **PostgreSQL 16** (primary `:5432`, streaming read replica `:5433`): source of truth. `post_deliveries` monthly range-partitioned hai (`delivery_month` ke basis par) aur `post_deliveries_default` fallback partition hai ([partition-manager.ts](file:///Users/saksham/PROJECTS/Vichaar/packages/db/src/partition-manager.ts#L35-L114)).
+  * **Redis 7 (`:6379`)**: sirf rate limiting ([rate-limiter.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/shared/rate-limiter.ts#L27-L80)), public post preview cache ([cache.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/shared/cache.ts#L29-L98)), aur 60s entitlement cache ([billing/service.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/billing/service.ts#L125-L156)) ke liye.
+  * **ElasticMQ (`:9324`)**: 5 SQS-compatible queues (`vichaar-events`, `vichaar-sends`, `vichaar-hooks`, `vichaar-tracks`, `vichaar-pages`) + unke DLQs ([elasticmq.conf](file:///Users/saksham/PROJECTS/Vichaar/infra/compose/elasticmq.conf#L23-L98)).
+  * **ClickHouse 24.3 (`:8123`)**: `email_events` (`ReplacingMergeTree`) aur `email_event_rollups` (`AggregatingMergeTree` + materialized view) ([analytics.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/analytics.ts#L41-L52)).
+* **API Tier ([server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/server.ts), [tracking-server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/tracking-server.ts)):**
+  * Express 5 layered pattern (`route → service → repository`) with custom ESLint module-boundary enforcement ([eslint.config.js](file:///Users/saksham/PROJECTS/Vichaar/eslint.config.js#L9-L68)).
+  * Tracking listener alag process (`:4001`) par chalta hai taaki pixel/click spikes main API ya Postgres ko block na karein.
+* **Major Flows:**
+  1. **Publish → Delivery:** `POST .../publish` ek hi DB transaction mein sanitized HTML, `tracked_links`, IST `writing_streaks`, aur `outbox_events` (`PostPublished`) likh ke `202` deta hai → `relay` worker `EventsQ` aur `PagesQ` mein bhejta hai → `fanout` worker 1,000 subscribers ke pages mein `computeSendAt()` se `post_deliveries` (`pending`) insert karta hai → `scheduler` (15s tick) `releaseScheduled()` chalata hai aur durable `scheduler_state` cursor se max 20 publications × 100 due rows (IST daily budget + `depth > 10000` backpressure check ke saath) `queued` karke `SendQ` mein daalta hai → `sender` worker atomically `queued → sending` claim karta hai, tracking pixel + click redirect rewrite karta hai, aur **at-most-once** send karta hai → `sweeper` stale `sending` (>10 min) ko `failed: unknown_outcome` aur stale `queued` (>30 min) ko `pending` banata hai.
+  2. **Public Reading & HTML Artifacts:** `GET /public/:subdomain/posts/:slug` stampede-protected `PreviewCache` + replica se serve hota hai; paid body sirf `GET .../full` (`private, no-store`) se aati hai. `pages` worker `PagesQ` se anonymous Next.js HTML fetch karke `PUBLIC_HTML_DIR` mein likhta hai aur Cloudflare single-file purge karta hai.
+  3. **Subscriptions, Billing, Quote Cards:** Double opt-in outbox token-hash store karta hai aur worker reconstructible signed link bhejta hai; `SubscriptionConfirmed` `milestones` (10/100/1000) ek hi baar trigger karta hai. Razorpay webhooks raw-body HMAC verify karke `webhook_events` inbox + `HooksQ` mein jaate hain; `last_event_at` stale events ko ignore karta hai + hourly `reconcile()` gaps repair karta hai.
+
+---
+
+## 2. Confirmed Issues (Prioritized)
+
+### P0 — High Severity
+
+1. **Scheduled posts ka static HTML artifact kabhi generate/purge nahi hota**
+   * **Files:** [posts/repository.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/posts/repository.ts#L212-L258), [public-pages.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/public-pages.ts#L172-L185), [delivery-repository.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/delivery-repository.ts#L202-L219)
+   * **Issue:** Jab post future `scheduledFor` ke saath publish hota hai, `posts/repository.ts` `status='scheduled'` set karta hai par turant `PostPublished` outbox event insert kar deta hai. `relay` isse `PagesQ` par bhejta hai, jahan `public-pages.ts` dekhta hai `latest.status !== 'published'` aur post artifact remove kar deta hai (`store.remove`). Jab baad mein `scheduledFor <= now()` hota hai, `delivery-repository.ts:releaseScheduled()` `posts.status` ko `'published'` karta hai par **koi `PostPublished` event `outbox_events` ya `PagesQ` mein nahi daalta**.
+   * **Impact:** Koi bhi scheduled post live hone par `p/<subdomain>/<slug>/index.html` generate nahi hoga aur `p/<subdomain>/index.html` + Cloudflare edge purge stale rahenge.
+   * **Confirming Evidence:** Future `scheduledFor` ke saath ek post publish karein, time beetne ke baad `pipeline.scheduleOnce()` chalayein, aur check karein ki `outbox_events`/`vichaar-pages` mein koi naya event nahi bana aur `PUBLIC_HTML_DIR/p/<subdomain>/<slug>/index.html` missing hai.
+
+2. **Hindi/Tamil (Unicode) slugs `pages` worker ko fail karke DLQ mein bhej dete hain**
+   * **Files:** [public-pages.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/public-pages.ts#L9-L13), [public-pages.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/public-pages.ts#L158-L185), [posts.ts](file:///Users/saksham/PROJECTS/Vichaar/packages/shared/src/schemas/posts.ts#L3-L11), [posts/service.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/posts/service.ts#L62-L74)
+   * **Issue:** `postSlugSchema` aur `slugFromTitle` Unicode letters/marks support karte hain (e.g. [phase6-live.test.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/tests/phase6-live.test.ts#L85) mein `'नया लेख'` se slug `'नया-लेख'` banta hai), lekin `public-pages.ts` mein `routeSchema` slug ko `/^[a-z0-9]+(?:-[a-z0-9]+)*$/` par restrict karta hai. Saath hi lines `159, 165, 176, 184` mein `route.slug` bina `encodeURIComponent` ke URL paths mein use hua hai.
+   * **Impact:** Har non-ASCII (Hindi/Tamil) post ke publish/unpublish par `pages` worker `ZodError` throw karega, static HTML nahi banega, aur `vichaar-pages` messages 5 retries ke baad DLQ mein gir jayenge.
+   * **Confirming Evidence:** `'नया लेख'` title wala post publish karke `publicPages.consumeOnce()` run karein—`routeSchema.parse` fail hoga.
+
+3. **SES provider errors aur sandbox verification failures galat tarah se `unknown_outcome` mark hote hain**
+   * **Files:** [provider.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/provider.ts#L53-L86), [pipeline.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/pipeline.ts#L261-L277), [alerts.yml](file:///Users/saksham/PROJECTS/Vichaar/infra/monitoring/alerts.yml#L18-L23)
+   * **Issue:** `pipeline.ts` sirf `EmailRejectedError` ko temporary retry (`pending`) ya permanent suppression (`permanent_rejection`) mein map karta hai; baaki har exception line 276 par `status='failed', last_error='unknown_outcome'` ban jaati hai. `provider.ts` mein `smtpRejection` helper sirf SMTP ke liye hai, jabki `ses` mode mein: (a) line 58-59 unverified sandbox recipient par network call kiye bina plain `Error` throw karta hai, aur (b) AWS `SESv2Client` ke throttles (`TooManyRequestsException`) ya permanent rejections (`MessageRejected`) ko `EmailRejectedError` mein convert nahi kiya gaya.
+   * **Impact:** SES mode mein throttling par retry nahi hoga, hard rejections par suppression list update nahi hogi, aur unverified sandbox emails par false-positive critical `VichaarUnknownEmailOutcome` alerts fire honge.
+   * **Confirming Evidence:** `mode: 'ses'` provider ke saath unverified email ya mocked SES `TooManyRequestsException` par `pipeline.sendOnce()` run karein; `post_deliveries.last_error` `'unknown_outcome'` set hoga.
+
+---
+
+### P1 — Medium Severity
+
+4. **Query parameters (`&`) wale links email mein track nahi hote**
+   * **Files:** [posts/service.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/posts/service.ts#L116-L127), [pipeline.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/pipeline.ts#L225-L240)
+   * **Issue:** Publish par `sanitizeBody` `tracked_links` table mein decoded `attrs.href` (e.g. `https://example.com?a=1&b=2`) store karta hai, jabki `sanitizeHtml` output HTML mein `&` ko `&amp;` (`href="https://example.com?a=1&amp;b=2"`) encode kar deta hai. `pipeline.ts` regex `/href="([^"]+)"/g` se raw attribute string nikalta hai aur entity-decode kiye bina `linkIds.get(...)` lookup karta hai.
+   * **Impact:** `&` wale kisi bhi outbound URL ka `linkIds` lookup miss hota hai, toh email mein `/t/c/...` tracking redirect rewrite nahi hota.
+   * **Confirming Evidence:** `<a href="https://example.com?a=1&b=2">Link</a>` post publish karke `sendOnce()` chalayein; Mailpit mein aane wale HTML mein raw URL milega instead of `/t/c/`.
+
+5. **Next.js frontend (`apps/web`) par koi `Content-Security-Policy` header nahi hai**
+   * **Files:** [next.config.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/web/next.config.ts#L8-L17), [page.tsx](file:///Users/saksham/PROJECTS/Vichaar/apps/web/src/app/p/[subdomain]/[slug]/page.tsx#L55-L105), [threat-model.md](file:///Users/saksham/PROJECTS/Vichaar/docs/threat-model.md#L23)
+   * **Issue:** Threat model stored XSS mitigation mein allow-list sanitizer ke saath *"strict Content-Security-Policy, no inline scripts"* promise karta hai. Express API par `helmet()` laga hai ([server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/server.ts#L83)), lekin user-authored HTML actually Next.js `dangerouslySetInnerHTML` se render karta hai aur `apps/web/next.config.ts` (aur middleware) mein koi CSP header set nahi hai (grep se `apps/web/src` mein zero CSP matches mile).
+   * **Impact:** Sanitizer bypass ya frontend HTML injection hone par browser-level CSP defense missing hai.
+   * **Confirming Evidence:** `curl -I http://localhost:3000/p/<subdomain>/<slug>` ke response headers mein `Content-Security-Policy` absent hoga.
+
+6. **Expired `vichaar_session` cookie se free posts aur quote cards par 401 aata hai**
+   * **Files:** [posts/routes.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/posts/routes.ts#L102-L115), [quote-cards/routes.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/quote-cards/routes.ts#L11-L22)
+   * **Issue:** Agar browser mein expired/invalid `vichaar_session` cookie bachi ho, toh `POST /public/:subdomain/posts/:slug/quote-cards` aur `GET /public/:subdomain/posts/:slug/full` `auth.authenticate(...)` call karke `401` throw karte hain—chahe post `free` hi kyun na ho ya reader sirf paid preview ka quote card bana raha ho.
+   * **Impact:** Stale cookie wale readers public quote cards generate nahi kar payenge jab tak manually logout/cookie clear na karein.
+   * **Confirming Evidence:** Invalid `Cookie: vichaar_session=expired` bhejkar ek free post par `POST /public/:subdomain/posts/:slug/quote-cards` hit karein—response `401` aayega.
+
+7. **Tracking listener shutdown par 100 se zyada buffered events drop ho jaate hain**
+   * **Files:** [tracking/service.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/tracking/service.ts#L15-L31), [tracking-server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/tracking-server.ts#L48-L54)
+   * **Issue:** Buffer capacity `1000` events ki hai, lekin `flush()` sirf `buffer.splice(0, 100)` send karta hai. `tracking-server.ts:50` `SIGTERM`/`SIGINT` par `await service.flush()` sirf ek baar call karke exit karta hai.
+   * **Impact:** Burst ke dauran shutdown/restart hone par 900 tak valid open/click events silently drop ho sakte hain.
+   * **Confirming Evidence:** 250 events buffer karke `await service.flush()` chalane par `service.metrics().buffered` `150` bachega.
+
+8. **`/metrics` bina auth/network guard ke API server par exposed hai & non-prod secret fallback**
+   * **Files:** [server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/server.ts#L162-L195), [container.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/container.ts#L144), [tracking-server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/tracking-server.ts#L11-L15)
+   * **Issue:** `docs/design.md:507` `/metrics` ko internal-only batata hai, par `server.ts` par yeh bina auth ya IP restriction ke public Express app par mounted hai (deploy proxy par dependent hai). Saath hi `TOKEN_HMAC_SECRET` aur `TRACKING_HMAC_SECRET` sirf `NODE_ENV === 'production'` check par fail hote hain; baaki environments mein hardcoded default secret use hota hai.
+   * **Confirming Evidence:** `GET http://localhost:4000/metrics` bina credentials `200` return karta hai.
+
+---
+
+### P2 — Low Severity & Code / Docs Discrepancies
+
+9. **Rate limit values, billing cancel edge case, aur minor schema/token gaps**
+   * [server.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/server.ts#L85-L132) vs [threat-model.md](file:///Users/saksham/PROJECTS/Vichaar/docs/threat-model.md#L40-L46): Login aur Signup dono `10/min per IP` hain (per-account login throttle nahi hai; signup `10/hour` ki jagah `10/min` hai); quote card `5/min` hai (doc: `10/min`).
+   * [billing/service.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/billing/service.ts#L112-L124): `cancel()` local row status (`created`/`expired`/`cancelled`) check kiye bina Razorpay `cancelSubscription` call karta hai—provider 400 error aane par API `500` return karega.
+   * [publications.ts](file:///Users/saksham/PROJECTS/Vichaar/packages/shared/src/schemas/publications.ts#L40) vs [0008_billing.sql](file:///Users/saksham/PROJECTS/Vichaar/packages/db/src/migrations/0008_billing.sql#L3): `monthlyPricePaise` `1..99` paise update ho sakta hai, par checkout `< 100` par `PLAN_UNAVAILABLE` throw karta hai.
+   * [tokens.ts](file:///Users/saksham/PROJECTS/Vichaar/packages/shared/src/tokens.ts#L70): `if (payload.exp && ...)` check `exp: 0` ko falsy maan kar skip kar dega.
+   * [analytics.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/analytics.ts#L58-L74): `.slice(0, 1000)` ke baad saare `messages` delete hote hain; abhi `10 * 100 = 1000` hone se safe hai, par batch size badhne par silent event drop hoga.
+   * [posts/repository.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/posts/repository.ts#L175-L179): `unpublish()` sirf `status='published'` ko accept karta hai; scheduled post ko writer unpublish/cancel nahi kar sakta.
+
+10. **Documented features jo abhi unimplemented hain (Repo state vs Docs)**
+    * **SES Bounce/Complaint Webhook (`POST /webhooks/ses`) aur complaint-rate auto-pause** ([design.md](file:///Users/saksham/PROJECTS/Vichaar/docs/design.md#L509), [threat-model.md](file:///Users/saksham/PROJECTS/Vichaar/docs/threat-model.md#L30)): Code mein nahi hai (sirf `post_deliveries.status` mein `'bounced'` enum hai aur [flows.md](file:///Users/saksham/PROJECTS/Vichaar/docs/flows.md#L11) ise later work batata hai).
+    * **Auth endpoints** (`verify-email`, `forgot-password`, `reset-password`, `GET/PATCH /me`, Google OAuth — [design.md](file:///Users/saksham/PROJECTS/Vichaar/docs/design.md#L469)): [auth/routes.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/auth/routes.ts#L5-L35) mein sirf `signup`, `login`, `logout` hain.
+    * **Admin sending toggle (`POST /admin/publications/:id/sending`) aur Image upload (`POST /publications/:pubId/images`)** ([design.md](file:///Users/saksham/PROJECTS/Vichaar/docs/design.md#L482-L507)): Abhi implemented nahi hain.
+
+---
+
+## 3. Questions & Architectural Risks (Not Confirmed Bugs)
+
+1. **Checkout Transaction mein External Razorpay HTTP Calls ([billing/repository.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/billing/repository.ts#L52-L112), [ADR-012](file:///Users/saksham/PROJECTS/Vichaar/docs/adr/012_billingWebhookInbox.md#L25)):**
+   `checkout()` `BEGIN ... FOR UPDATE` locks hold karte hue `createPlan` aur `createSubscription` HTTP calls (3s timeout each) karta hai. Commit fail ya crash hone par Razorpay par orphan subscription ban sakti hai, aur slow Razorpay response DB pool connections hold karega.
+2. **Account-Email Verification Gap Live Billing se Pehle ([ADR-012](file:///Users/saksham/PROJECTS/Vichaar/docs/adr/012_billingWebhookInbox.md#L26)):**
+   Signup email ownership verify nahi karta. Koi user kisi aur ke confirmed newsletter email se signup karke naya paid checkout start kar sakta hai (halanki `previous.user_id !== userId` check existing linked paid subscription ko hijack hone se rokta hai: [billing/repository.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/billing/repository.ts#L70-L71)).
+3. **Billing Clock Skew Risk ([billing/service.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/api/src/modules/billing/service.ts#L116-L180)):**
+   `reconcile()` aur `cancel()` `last_event_at` ko local `clock.now()` par set karte hain. Agar API/worker clock Razorpay server time se aage ho, toh immediately aane wale real webhooks `incomingAt <= last_event_at` ki wajah se ignore ho sakte hain.
+4. **Deployment & Throughput Targets ([design.md](file:///Users/saksham/PROJECTS/Vichaar/docs/design.md#L172-L175), [benchmarks.md](file:///Users/saksham/PROJECTS/Vichaar/docs/benchmarks.md#L15-L22)):**
+   * `sender` loop mein har run ke baad `1000 ms` sleep ([workers/index.ts](file:///Users/saksham/PROJECTS/Vichaar/apps/workers/src/index.ts#L112,L179)) + `receiveBatch = 1` ([packages/queue/src/index.ts](file:///Users/saksham/PROJECTS/Vichaar/packages/queue/src/index.ts#L213)) + `scheduler` 100 rows/15s/pub cap ki wajah se current config 1,000 emails/s target ke liye tuned nahi hai (aur 2 vCPU / 12 GB budget + Caddy/Cloudflare static routing abhi deployment gate par hain).
+
+---
+
+## 4. Verification Summary (Observed Only)
+
+* `pnpm exec eslint .`: **Pass** (exit code 0, custom module-boundary rules included).
+* `pnpm --filter @vichaar/{shared,db,queue,api,workers,web} exec tsc --noEmit`: **Pass** (saare 6 workspace packages exit code 0).
+* `pnpm lint`: Sandbox mein fail hua kyunki `turbo` ne workspace ke bahar `/Users/saksham/Library/Application Support/com.vercel.cli/auth.json` read karne ki koshish ki; saath hi environment mein Node `v20.11.1` hai jabki [package.json](file:///Users/saksham/PROJECTS/Vichaar/package.json#L47) `>=22.12.0` expect karta hai.
+* Vitest integration/chaos/e2e suites aur `pnpm stack:up` is read-only audit mein run nahi kiye gaye.

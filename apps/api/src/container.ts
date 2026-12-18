@@ -92,7 +92,16 @@ export function createContainer(config: ContainerConfig): AppContainer {
   const billingPublicationService = createPublicationService({
     publicationRepo: createPublicationRepository({ pool: db.primaryPool }),
   });
-  const analyticsService = createAnalyticsService({ publicationService: billingPublicationService, repo: createAnalyticsRepository(process.env.CLICKHOUSE_URL ?? 'http://localhost:8123', process.env.CLICKHOUSE_DB ?? 'vichaar', process.env.CLICKHOUSE_USER, process.env.CLICKHOUSE_PASSWORD) });
+  const isProduction = process.env.NODE_ENV === 'production';
+  const analyticsService = createAnalyticsService({
+    publicationService: billingPublicationService,
+    repo: createAnalyticsRepository(
+      process.env.CLICKHOUSE_URL ?? 'http://localhost:8123',
+      process.env.CLICKHOUSE_DB ?? 'vichaar',
+      process.env.CLICKHOUSE_USER ?? (isProduction ? undefined : 'vichaar'),
+      process.env.CLICKHOUSE_PASSWORD ?? (isProduction ? undefined : 'vichaar_local'),
+    ),
+  });
   const rateLimiter = createRateLimiter(
     redisUrl,
     Date.now,

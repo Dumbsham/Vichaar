@@ -5,6 +5,7 @@ import '@fontsource/noto-sans/600.css';
 import '@fontsource/noto-sans-devanagari/400.css';
 import '@fontsource/noto-sans-tamil/400.css';
 import './globals.css';
+import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 
 export const metadata: Metadata = {
@@ -22,12 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="shell">
           <SiteHeader />
           <main id="main">{children}</main>
-          <footer className="site-footer">
-            <span>
-              Vichaar <span lang="hi">· विचार</span>
-            </span>
-            <span>Words with a place to stay.</span>
-          </footer>
+          <SiteFooter />
         </div>
       </body>
     </html>
