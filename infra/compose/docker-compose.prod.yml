@@ -1,0 +1,445 @@
+# Single-VPS free-tier demo deployment for Vichaar (2 vCPU, 12 GB RAM).
+# Usage:
+#   docker compose --env-file .env.prod -f infra/compose/docker-compose.prod.yml up -d --build
+#
+# Memory limits follow docs/design.md (total always-on ~8.65 GB, leaving OS/page-cache headroom).
+# Only Caddy exposes ports 80/443; all data stores and workers stay on the internal network.
+
+x-worker-common: &worker-common
+  image: vichaar-workers:local
+  build:
+    context: ../..
+    dockerfile: infra/docker/Dockerfile.workers
+  restart: unless-stopped
+  env_file:
+    - ${ENV_FILE:-../../.env.prod}
+  environment: &worker-env
+    NODE_ENV: production
+    DEMO_INFRA: "true"
+    DATABASE_URL: postgres://${POSTGRES_USER:-vichaar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-vichaar}
+    REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+    SQS_ENDPOINT: http://elasticmq:9324
+    SQS_QUEUE_BASE_URL: http://elasticmq:9324/queue
+    AWS_REGION: ${AWS_REGION:-us-east-1}
+    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-test}
+    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-test}
+    CLICKHOUSE_URL: http://clickhouse:8123
+    CLICKHOUSE_DB: ${CLICKHOUSE_DB:-vichaar}
+    CLICKHOUSE_USER: ${CLICKHOUSE_USER:-vichaar}
+    CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    QUOTE_CARD_DIR: /data/quote-cards
+    PUBLIC_HTML_DIR: /data/public-html
+    WEB_ORIGIN: http://web:3000
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+    elasticmq:
+      condition: service_started
+  networks:
+    - internal
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - max_connections=100
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=5
+      - -c
+      - max_replication_slots=5
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vichaar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-vichaar}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-replication.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vichaar} -d ${POSTGRES_DB:-vichaar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+    networks:
+      - internal
+
+  postgres-replica:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ ! -s /var/lib/postgresql/data/PG_VERSION ]; then
+          until PGPASSWORD="$$POSTGRES_PASSWORD" pg_basebackup -h postgres -U "$$POSTGRES_USER" -D /var/lib/postgresql/data -Fp -Xs -R; do
+            rm -rf /var/lib/postgresql/data/*
+            sleep 2
+          done
+        fi
+        exec docker-entrypoint.sh postgres -c hot_standby=on
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vichaar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-vichaar}
+    volumes:
+      - postgres-replica-data:/var/lib/postgresql/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vichaar} -d ${POSTGRES_DB:-vichaar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 600M
+    networks:
+      - internal
+
+  elasticmq:
+    image: softwaremill/elasticmq-native:1.6.6
+    restart: unless-stopped
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xmx256m"
+    volumes:
+      - ./elasticmq.conf:/opt/elasticmq.conf:ro
+    command: -Dconfig.file=/opt/elasticmq.conf
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - internal
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.3-alpine
+    restart: unless-stopped
+    environment:
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-vichaar}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-vichaar}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:?CLICKHOUSE_PASSWORD is required}
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - ./clickhouse-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:8123/ping || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+    networks:
+      - internal
+
+  migrate:
+    image: vichaar-api:local
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    command: ["pnpm", "--filter", "@vichaar/db", "exec", "tsx", "src/migrate.ts"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-vichaar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-vichaar}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  api:
+    image: vichaar-api:local
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.api
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-../../.env.prod}
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      TRUST_PROXY: "172.28.0.10"
+      DATABASE_URL: postgres://${POSTGRES_USER:-vichaar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-vichaar}
+      DATABASE_REPLICA_URL: postgres://${POSTGRES_USER:-vichaar}:${POSTGRES_PASSWORD}@postgres-replica:5432/${POSTGRES_DB:-vichaar}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      SQS_ENDPOINT: http://elasticmq:9324
+      SQS_QUEUE_BASE_URL: http://elasticmq:9324/queue
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DB: ${CLICKHOUSE_DB:-vichaar}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-vichaar}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      QUOTE_CARD_DIR: /data/quote-cards
+    volumes:
+      - quote-cards:/data/quote-cards
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      elasticmq:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4000/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    cpu_shares: 1024
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - internal
+
+  tracking:
+    image: vichaar-api:local
+    command: ["pnpm", "--filter", "@vichaar/api", "exec", "tsx", "src/tracking-server.ts"]
+    restart: unless-stopped
+    env_file:
+      - ${ENV_FILE:-../../.env.prod}
+    environment:
+      NODE_ENV: production
+      TRACKING_PORT: "4001"
+      DATABASE_URL: postgres://${POSTGRES_USER:-vichaar}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-vichaar}
+      SQS_ENDPOINT: http://elasticmq:9324
+      SQS_QUEUE_BASE_URL: http://elasticmq:9324/queue
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      elasticmq:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:4001/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 200M
+    networks:
+      - internal
+
+  worker-relay:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: relay
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  worker-fanout:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: fanout
+    volumes:
+      - quote-cards:/data/quote-cards
+    deploy:
+      resources:
+        limits:
+          memory: 224M
+
+  worker-scheduler:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: scheduler
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  worker-sender:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: sender
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 224M
+
+  worker-sweeper:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: sweeper
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  worker-webhooks:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: webhooks
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  worker-reconciliation:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: reconciliation
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  worker-analytics:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: analytics
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      elasticmq:
+        condition: service_started
+      clickhouse:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 160M
+
+  worker-pages:
+    <<: *worker-common
+    environment:
+      <<: *worker-env
+      WORKER_ROLE: pages
+    volumes:
+      - public-html:/data/public-html
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      elasticmq:
+        condition: service_started
+      web:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 156M
+
+  web:
+    image: vichaar-web:local
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile.web
+      args:
+        API_ORIGIN: http://api:4000
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_ORIGIN: http://api:4000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    cpu_shares: 1024
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - internal
+
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN is required}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - public-html:/srv/public-html:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+      tracking:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      internal:
+        ipv4_address: 172.28.0.10
+
+volumes:
+  postgres-data:
+  postgres-replica-data:
+  clickhouse-data:
+  quote-cards:
+  public-html:
+  caddy-data:
+  caddy-config:
+
+networks:
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

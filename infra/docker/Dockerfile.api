@@ -1,0 +1,31 @@
+FROM node:22-slim AS base
+
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+
+WORKDIR /app
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json ./
+COPY packages/db/package.json packages/db/tsconfig.json ./packages/db/
+COPY packages/queue/package.json packages/queue/tsconfig.json ./packages/queue/
+COPY packages/shared/package.json packages/shared/tsconfig.json ./packages/shared/
+COPY apps/api/package.json apps/api/tsconfig.json ./apps/api/
+
+RUN pnpm install --frozen-lockfile --filter @vichaar/api... --filter @vichaar/db...
+
+COPY packages/db ./packages/db
+COPY packages/queue ./packages/queue
+COPY packages/shared ./packages/shared
+COPY apps/api/src ./apps/api/src
+
+RUN mkdir -p /data/quote-cards && chown -R node:node /app /data
+
+USER node
+ENV NODE_ENV=production
+ENV PORT=4000
+ENV TRACKING_PORT=4001
+
+EXPOSE 4000 4001
+
+CMD ["pnpm", "--filter", "@vichaar/api", "exec", "tsx", "src/index.ts"]

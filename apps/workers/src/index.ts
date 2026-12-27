@@ -59,8 +59,18 @@ const config = z
     QUOTE_CARD_DIR: z.string().min(1).default('./data/quote-cards'),
     PUBLIC_HTML_DIR: z.string().min(1).default('./data/public-html'),
     WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
-    CLOUDFLARE_ZONE_ID: z.string().optional(),
-    CLOUDFLARE_API_TOKEN: z.string().optional(),
+    CLOUDFLARE_ZONE_ID: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().optional(),
+    ),
+    CLOUDFLARE_API_TOKEN: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().optional(),
+    ),
+    DEMO_INFRA: z
+      .enum(['true', 'false'])
+      .optional()
+      .transform((value) => value === 'true'),
   })
   .parse(process.env);
 if (
@@ -107,6 +117,7 @@ const worker = createWorkerContainer({
   webOrigin: config.WEB_ORIGIN,
   cloudflareZoneId: config.CLOUDFLARE_ZONE_ID,
   cloudflareApiToken: config.CLOUDFLARE_API_TOKEN,
+  allowDemoInfra: config.DEMO_INFRA,
 });
 const { database, queues, metrics, pipeline, billing, analytics, publicPages } = worker;
 const roles = {

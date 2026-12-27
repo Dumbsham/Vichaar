@@ -56,25 +56,43 @@ export interface WorkerConfig {
   webOrigin: string;
   cloudflareZoneId?: string;
   cloudflareApiToken?: string;
+  /**
+   * Explicit opt-in for single-VPS demo deployments running ElasticMQ over the
+   * private Docker network and optional Cloudflare purge. Never weakens secret,
+   * HTTPS public URL, or SES verified-recipient checks.
+   */
+  allowDemoInfra?: boolean;
 }
 
 export function createWorkerContainer(config: WorkerConfig) {
+  const requireHttpsSqs = config.production && !config.allowDemoInfra;
+  const requireVerifiedAddresses = config.production && config.emailProvider === 'ses';
   if (
     config.production &&
-    (!config.sqsEndpoint.startsWith('https://') ||
-      !config.sqsQueueBaseUrl.startsWith('https://') ||
+    ((requireHttpsSqs &&
+      (!config.sqsEndpoint.startsWith('https://') ||
+        !config.sqsQueueBaseUrl.startsWith('https://'))) ||
       !config.publicBaseUrl.startsWith('https://') ||
       config.tokenSecret.length < 32 ||
-      config.verifiedAddresses.length === 0)
+      (requireVerifiedAddresses && config.verifiedAddresses.length === 0))
   ) {
     throw new Error('Production queue and public URLs must be configured securely');
   }
   if (
     config.production &&
+    !config.allowDemoInfra &&
     config.role === 'pages' &&
     (!config.cloudflareZoneId || !config.cloudflareApiToken)
   )
     throw new Error('Production public pages require CDN purge credentials');
+  const provider = createEmailProvider({
+    mode: config.emailProvider,
+    production: config.production,
+    smtpHost: config.smtpHost,
+    smtpPort: config.smtpPort,
+    region: config.region,
+    verifiedAddresses: config.verifiedAddresses,
+  });
   const tracing = startTracing(config.otlpEndpoint);
   const metrics = createWorkerMetrics(
     config.role,
@@ -96,14 +114,6 @@ export function createWorkerContainer(config: WorkerConfig) {
     endpoint: config.sqsEndpoint,
     baseUrl: config.sqsQueueBaseUrl,
     region: config.region,
-  });
-  const provider = createEmailProvider({
-    mode: config.emailProvider,
-    production: config.production,
-    smtpHost: config.smtpHost,
-    smtpPort: config.smtpPort,
-    region: config.region,
-    verifiedAddresses: config.verifiedAddresses,
   });
   const rateLimiter = createRateLimiter(config.redisUrl);
   const pipeline = createPipeline({

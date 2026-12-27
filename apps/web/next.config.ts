@@ -6,6 +6,7 @@ if (!['http:', 'https:'].includes(url.protocol) || url.pathname !== '/' || url.s
   throw new Error('API_ORIGIN must be an http(s) origin without a path');
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
   async rewrites() {
     return ['auth', 'publications', 'public', 'me', 'subscriptions', 'unsubscribe'].map(
       (prefix) => ({

@@ -1,0 +1,87 @@
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Never expose Prometheus metrics externally.
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+
+	# Isolated tracking listener (open pixel & click redirect).
+	handle /t/* {
+		reverse_proxy tracking:4001
+	}
+
+	# Razorpay webhooks reach the API directly so HMAC verification sees the raw body.
+	handle /webhooks/* {
+		reverse_proxy api:4000
+	}
+
+	# Public uptime probes.
+	handle /healthz {
+		reverse_proxy api:4000
+	}
+	handle /readyz {
+		reverse_proxy api:4000
+	}
+
+	# Next.js static assets and same-origin API rewrite proxy.
+	handle /_next/* {
+		reverse_proxy web:3000
+	}
+	handle /api/* {
+		reverse_proxy web:3000
+	}
+
+	# Canonicalize trailing slashes on public publication and post routes (ADR-015).
+	@public_trailing path_regexp pub_slash ^(/p/[a-z0-9-]+(?:/[a-z0-9-]+)?)/$
+	redir @public_trailing {re.pub_slash.1} 308
+
+	# ADR-015: Requests with a session cookie must bypass static HTML artifacts
+	# and hit Next.js so paid entitlements are evaluated per reader.
+	@public_with_session {
+		path_regexp ^/p/[a-z0-9-]+(?:/[a-z0-9-]+)?$
+		header Cookie *vichaar_session=*
+	}
+	handle @public_with_session {
+		header Cache-Control "private, no-store"
+		reverse_proxy web:3000
+	}
+
+	# ADR-015: Anonymous GET/HEAD requests serve pre-rendered public HTML artifacts
+	# when present, falling back to Next.js on a miss.
+	@public_anonymous {
+		method GET HEAD
+		path_regexp ^/p/[a-z0-9-]+(?:/[a-z0-9-]+)?$
+	}
+	handle @public_anonymous {
+		root * /srv/public-html
+		@artifact file {path}/index.html
+		handle @artifact {
+			rewrite * {path}/index.html
+			header Cache-Control "public, s-maxage=60, stale-while-revalidate=300"
+			file_server
+		}
+		handle {
+			reverse_proxy web:3000
+		}
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+# Optional separate tracking domain (uncomment and set TRACKING_DOMAIN if desired):
+# {$TRACKING_DOMAIN} {
+# 	encode zstd gzip
+# 	handle /t/* {
+# 		reverse_proxy tracking:4001
+# 	}
+# 	respond 404
+# }
